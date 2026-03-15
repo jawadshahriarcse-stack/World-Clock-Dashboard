@@ -1,0 +1,27 @@
+.clock-card {
+  text-align: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1rem;
+  border-radius: 8px;
+  width: 200px;
+}
+
+.clock-card h1 {
+  font-size: 2rem;
+  margin: 0.5rem 0;
+  color: #ffffff;
+}
+
+.clock-card h2 {
+  font-size: 1.2rem;
+  margin: 0;
+  color: #ffffff;
+  opacity: 0.8;
+}
+
+.clock-card p {
+  color: rgba(255, 255, 255, 0.6);
+  margin: 0;
+  font-size: 0.85rem;
+}

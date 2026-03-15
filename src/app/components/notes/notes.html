@@ -1,0 +1,44 @@
+<div class="notes-container">
+  <h3>Notes</h3>
+  
+  <button (click)="showForm = !showForm" class="add-btn">
+    {{ showForm ? '✕ Cancel' : '+ New Note' }}
+  </button>
+
+  <div *ngIf="showForm" class="form-container">
+    <input 
+      [(ngModel)]="newNoteTitle" 
+      type="text" 
+      placeholder="Note title"
+      class="input-field">
+    <button (click)="createNote()" class="save-btn">Create Note</button>
+  </div>
+
+  <div class="notes-layout">
+    <div class="notes-list">
+      <div *ngFor="let note of notes"
+           (click)="selectNote(note)"
+           [class.active]="selectedNote?.id === note.id"
+           class="note-item">
+        <strong>{{ note.title }}</strong>
+        <small>{{ note.updatedAt | date: 'short' }}</small>
+      </div>
+      <div *ngIf="notes.length === 0" class="empty-message">
+        No notes yet. Create one!
+      </div>
+    </div>
+
+    <div *ngIf="selectedNote" class="note-editor">
+      <div class="editor-header">
+        <h4>{{ selectedNote.title }}</h4>
+        <button (click)="deleteNote(selectedNote.id)" class="delete-btn">🗑️ Delete</button>
+        <button (click)="closeNote()" class="close-btn">✕</button>
+      </div>
+      <textarea 
+        [(ngModel)]="editContent"
+        (input)="updateNote()"
+        placeholder="Write your note here..."
+        class="note-textarea"></textarea>
+    </div>
+  </div>
+</div>

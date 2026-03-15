@@ -1,0 +1,28 @@
+body.light {
+  background: #f5f5f5;
+  color: black;
+}
+
+body.dark {
+  background: #111;
+  color: white;
+}
+
+body.green {
+  background: #0f2e1c;
+  color: white;
+}
+body.blue {
+  background: #0a2540;
+  color: white;
+}
+
+body.purple {
+  background: #2c1a4d;
+  color: white;
+}
+
+body.orange {
+  background: #4d2a00;
+  color: white;
+}

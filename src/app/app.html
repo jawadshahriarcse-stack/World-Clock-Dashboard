@@ -1,0 +1,144 @@
+<div class="dashboard-wrapper">
+  <div class="stars"></div>
+
+  <main class="hero">
+    <div class="featured-info">
+      <span class="city-label">{{ featuredCity?.name || 'Loading...' }}</span>
+      <span style="display: none;">{{ clockTick$ | async }}</span>
+      <h1 class="big-clock">{{ getTimeFormat() }}</h1>
+      
+      <!-- Quotes Section - Compact -->
+      <div class="quote-compact">
+        <p class="quote">{{ currentQuote }}</p>
+        <button (click)="showQuotesPanel = !showQuotesPanel" class="quote-toggle-btn">
+          {{ showQuotesPanel ? '▼ Hide' : '▶ Show' }}
+        </button>
+      </div>
+
+      <!-- Quotes Full Panel - Expandable -->
+      <div class="quotes-section" *ngIf="showQuotesPanel">
+        <div class="quotes-controls">
+          <button (click)="showQuoteForm = !showQuoteForm" class="quote-btn">
+            {{ showQuoteForm ? '✕ Cancel' : '+ Add Quote' }}
+          </button>
+          <button (click)="nextQuote()" class="quote-btn" *ngIf="quotes.length > 1">→ Next</button>
+        </div>
+
+        <div *ngIf="showQuoteForm" class="quote-form">
+          <input [(ngModel)]="newQuote" type="text" placeholder="Enter a new quote..." class="quote-input">
+          <button (click)="addQuote()" class="quote-save-btn">Save Quote</button>
+        </div>
+
+        <div class="quotes-list" *ngIf="quotes.length > 0">
+          <div *ngFor="let quote of quotes; let i = index" class="quote-item">
+            <span>{{ quote }}</span>
+            <button (click)="deleteQuote(i)" class="quote-delete">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="sidebar">
+    <div class="utility-icons">
+      <span (click)="toggleAlarms()" [class.active]="showAlarms" class="icon-btn" title="Alarms">🔔</span>
+      <span (click)="toggleBookmarks()" [class.active]="showBookmarks" class="icon-btn" title="Bookmarks">🔗</span>
+      <span (click)="toggleNotes()" [class.active]="showNotes" class="icon-btn" title="Notes">📄</span>
+      <span (click)="toggleTimer()" [class.active]="showTimer" class="icon-btn" title="Timer">⏱️</span>
+      <span (click)="toggleSettings()" [class.active]="settings.showSettings()" class="icon-btn" title="Settings">⚙️</span>
+    </div>
+    
+    <!-- Search Box for Countries -->
+    <div class="search-box">
+      <input 
+        type="text" 
+        placeholder="Search countries..." 
+        [(ngModel)]="searchQuery"
+        (input)="filterCities(searchQuery)"
+        class="search-input"
+      >
+      <span *ngIf="searchQuery" (click)="filterCities('')" class="clear-search">✕</span>
+    </div>
+
+    <!-- Countries List -->
+    <div class="sidebar-list">
+      <div *ngFor="let city of filteredCities" 
+           class="sidebar-item" 
+           [class.active]="city === featuredCity"
+           (click)="setFeatured(city)">
+        <span class="side-name">{{ city.name }}</span>
+        <span class="side-time">{{ city.time | date: (settings.is24Hour() ? 'HH:mm' : 'h:mm a') }}</span>
+      </div>
+      <div *ngIf="filteredCities.length === 0" class="no-results">
+        No countries found for "{{ searchQuery }}"
+      </div>
+    </div>
+  </aside>
+
+  <!-- Modal Panels -->
+  <div class="modal-backdrop" *ngIf="showAlarms || showBookmarks || showNotes || settings.showSettings()" 
+       (click)="closeAllModals()"></div>
+
+  <div class="modal-panel alarms-panel" *ngIf="showAlarms">
+    <button class="modal-close" (click)="toggleAlarms()">✕</button>
+    <app-alarm></app-alarm>
+  </div>
+
+  <div class="modal-panel bookmarks-panel" *ngIf="showBookmarks">
+    <button class="modal-close" (click)="toggleBookmarks()">✕</button>
+    <app-bookmarks></app-bookmarks>
+  </div>
+
+  <div class="modal-panel notes-panel" *ngIf="showNotes">
+    <button class="modal-close" (click)="toggleNotes()">✕</button>
+    <app-notes></app-notes>
+  </div>
+
+  <div class="modal-panel timer-panel" *ngIf="showTimer">
+    <button class="modal-close" (click)="toggleTimer()">✕</button>
+    <h3>Stopwatch &amp; Timer</h3>
+    <div class="section">
+      <h4>Stopwatch</h4>
+      <div class="timer-display">{{ timerService.stopwatchDisplay }}</div>
+      <button (click)="timerService.toggleStopwatch()">
+        {{ timerService.stopwatchRunning() ? 'Pause' : 'Start' }}
+      </button>
+      <button (click)="timerService.resetStopwatch()">Reset</button>
+    </div>
+    <div class="section">
+      <h4>Timer</h4>
+      <div class="timer-controls">
+        <input type="number" [(ngModel)]="timerMinutes" min="0" placeholder="Min" class="small-input"> :
+        <input type="number" [(ngModel)]="timerSeconds" min="0" max="59" placeholder="Sec" class="small-input">
+      </div>
+      <button (click)="timerService.startTimer(timerMinutes * 60 + timerSeconds)">Start</button>
+      <button (click)="timerService.stopTimer()">Stop</button>
+      <button (click)="timerService.resetTimer()">Reset</button>
+      <div class="timer-display">{{ timerService.timerDisplay }}</div>
+    </div>
+  </div>
+
+  <div class="modal-panel settings-panel" *ngIf="settings.showSettings()">
+    <button class="modal-close" (click)="toggleSettings()">✕</button>
+    <h3>Settings</h3>
+    
+    <div class="setting-item">
+      <label>Theme:</label>
+      <div class="toggle-group">
+        <button (click)="toggleTheme('light')" [class.active]="settings.theme() === 'light'">Light</button>
+        <button (click)="toggleTheme('dark')" [class.active]="settings.theme() === 'dark'">Dark</button>
+        <button (click)="toggleTheme('green')" [class.active]="settings.theme() === 'green'">Green</button>      
+        <button (click)="toggleTheme('blue')" [class.active]="settings.theme() === 'blue'">Blue</button>
+        <button (click)="toggleTheme('purple')" [class.active]="settings.theme() === 'purple'">Purple</button>
+        <button (click)="toggleTheme('orange')" [class.active]="settings.theme() === 'orange'">Orange</button>
+      </div>
+    </div>
+
+    <div class="setting-item">
+      <label>
+        <input type="checkbox" [checked]="settings.is24Hour()" (change)="toggleFormat()">
+        24-Hour Format
+      </label>
+    </div>
+  </div>
+</div>

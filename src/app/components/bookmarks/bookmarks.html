@@ -1,0 +1,35 @@
+<div class="bookmarks-container">
+  <h3>Bookmarks</h3>
+  
+  <button (click)="showForm = !showForm" class="add-btn">
+    {{ showForm ? '✕ Cancel' : '+ Add' }}
+  </button>
+
+  <div *ngIf="showForm" class="form-container">
+    <input 
+      [(ngModel)]="newTitle" 
+      type="text" 
+      placeholder="Bookmark title"
+      class="input-field">
+    <input 
+      [(ngModel)]="newUrl" 
+      type="text" 
+      placeholder="URL or domain"
+      class="input-field">
+    <button (click)="addBookmark()" class="save-btn">Save Bookmark</button>
+  </div>
+
+  <div class="bookmarks-list">
+    <div *ngFor="let bookmark of bookmarks" class="bookmark-item">
+      <img [src]="bookmark.icon" 
+           (error)="$event.target.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ctext x=%2212%22 y=%2216%22 text-anchor=%22middle%22%3E🔗%3C/text%3E%3C/svg%3E'"
+           alt="favicon" 
+           class="favicon">
+      <span (click)="openBookmark(bookmark.url)" class="bookmark-title">{{ bookmark.title }}</span>
+      <button (click)="deleteBookmark(bookmark.id)" class="delete-btn">✕</button>
+    </div>
+    <div *ngIf="bookmarks.length === 0" class="empty-message">
+      No bookmarks yet. Add one!
+    </div>
+  </div>
+</div>
